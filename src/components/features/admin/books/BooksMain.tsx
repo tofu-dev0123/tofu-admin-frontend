@@ -16,9 +16,8 @@ interface BooksMainProps {
 }
 
 function BooksMain({ books }: BooksMainProps) {
-  const { listHooks, formHooks, errorModalHooks, stats } = useBooksMain({
-    books,
-  });
+  const { listHooks, reorderHooks, formHooks, errorModalHooks, stats } =
+    useBooksMain({ books });
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 lg:px-8">
@@ -45,7 +44,14 @@ function BooksMain({ books }: BooksMainProps) {
         />
       </div>
 
-      <BooksList listHooks={listHooks} onEdit={formHooks.openEdit} />
+      <p className="mb-3 text-xs text-muted-foreground">
+        持ち手を掴んで並べ替えると、公開サイトの「おすすめ書籍」タブの並び順になります（保存は自動）。
+      </p>
+      <BooksList
+        listHooks={listHooks}
+        reorderHooks={reorderHooks}
+        onEdit={formHooks.openEdit}
+      />
 
       <BookDrawer formHooks={formHooks} />
 

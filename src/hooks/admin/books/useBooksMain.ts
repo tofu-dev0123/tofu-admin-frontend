@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import useErrorModal from '@/hooks/admin/common/useErrorModal';
 import useBookList from '@/hooks/admin/books/useBookList';
 import useBookForm from '@/hooks/admin/books/useBookForm';
+import useBookReorder from '@/hooks/admin/books/useBookReorder';
+import { nextSortOrder } from '@/lib/utils/book';
 import { Book } from '@/types/api/book';
 
 interface UseBooksMainProps {
@@ -16,9 +18,15 @@ function useBooksMain({ books }: UseBooksMainProps) {
     books,
     showError: errorModalHooks.showError,
   });
+  const reorderHooks = useBookReorder({
+    books: listHooks.books,
+    showError: errorModalHooks.showError,
+    refetch: listHooks.refetch,
+  });
   const formHooks = useBookForm({
     showError: errorModalHooks.showError,
     onSaved: listHooks.refetch,
+    nextSortOrder: nextSortOrder(listHooks.books),
   });
 
   // 総数・公開中・おすすめの集計（render 中に導出）
@@ -33,6 +41,7 @@ function useBooksMain({ books }: UseBooksMainProps) {
 
   return {
     listHooks,
+    reorderHooks,
     formHooks,
     errorModalHooks,
     stats,

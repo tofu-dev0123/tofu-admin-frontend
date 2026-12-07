@@ -18,7 +18,11 @@ interface HarnessProps {
 
 // 実際のフォームフックと組み合わせて描画する
 function Harness({ showError }: HarnessProps) {
-  const formHooks = useBookForm({ showError, onSaved: vi.fn() });
+  const formHooks = useBookForm({
+    showError,
+    onSaved: vi.fn(),
+    nextSortOrder: 0,
+  });
   return (
     <>
       <button onClick={formHooks.openCreate}>open</button>

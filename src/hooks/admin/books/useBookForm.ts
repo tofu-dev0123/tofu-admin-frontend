@@ -23,7 +23,7 @@ interface BookFormState {
   comment: string;
   isRecommended: boolean;
   published: boolean;
-  sortOrder: string;
+  sortOrder: number;
   tags: string[];
 }
 
@@ -34,7 +34,7 @@ const EMPTY_FORM: BookFormState = {
   comment: '',
   isRecommended: false,
   published: false,
-  sortOrder: '0',
+  sortOrder: 0,
   tags: [],
 };
 
@@ -63,12 +63,14 @@ interface UseBookFormProps {
   showError: (message: string[]) => void;
   // 保存成功時に一覧を再取得するためのコールバック
   onSaved: () => Promise<void> | void;
+  // 新規作成した書籍を一覧の末尾に置くための sort_order
+  nextSortOrder: number;
 }
 
 /**
  * 書籍の作成・編集フォーム（スライドオーバー）。
  */
-function useBookForm({ showError, onSaved }: UseBookFormProps) {
+function useBookForm({ showError, onSaved, nextSortOrder }: UseBookFormProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<'new' | 'edit'>('new');
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -87,7 +89,7 @@ function useBookForm({ showError, onSaved }: UseBookFormProps) {
   const openCreate = () => {
     setMode('new');
     setEditingId(null);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, sortOrder: nextSortOrder });
     setTagInput('');
     setIsOpen(true);
   };
@@ -102,7 +104,7 @@ function useBookForm({ showError, onSaved }: UseBookFormProps) {
       comment: book.comment ?? '',
       isRecommended: book.is_recommended,
       published: book.published,
-      sortOrder: String(book.sort_order),
+      sortOrder: book.sort_order,
       tags: book.tags.map((tag) => tag.name),
     });
     setTagInput('');
@@ -122,9 +124,6 @@ function useBookForm({ showError, onSaved }: UseBookFormProps) {
   };
   const handleCommentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, comment: e.target.value }));
-  };
-  const handleSortOrderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm((prev) => ({ ...prev, sortOrder: e.target.value }));
   };
   const removeCover = () => {
     setForm((prev) => ({ ...prev, coverUrl: null }));
@@ -186,7 +185,7 @@ function useBookForm({ showError, onSaved }: UseBookFormProps) {
         comment: toNullable(form.comment),
         is_recommended: form.isRecommended,
         published: form.published,
-        sort_order: Number(form.sortOrder) || 0,
+        sort_order: form.sortOrder,
         tags: form.tags,
       };
       if (mode === 'new') {
@@ -234,7 +233,6 @@ function useBookForm({ showError, onSaved }: UseBookFormProps) {
     handleTitleChange,
     handleAuthorChange,
     handleCommentChange,
-    handleSortOrderChange,
     removeCover,
     toggleRecommended,
     togglePublished,

@@ -1,8 +1,9 @@
 'use client';
 
-import { Pencil, Star, Trash2 } from 'lucide-react';
+import { GripVertical, Pencil, Star, Trash2 } from 'lucide-react';
 import Toggle from '@/components/features/admin/common/Toggle';
 import BookCover from '@/components/features/admin/books/BookCover';
+import useSortableBook from '@/hooks/admin/books/useSortableBook';
 import { Button } from '@/components/ui/button';
 import { Book } from '@/types/api/book';
 import { cn } from '@/lib/utils';
@@ -10,6 +11,7 @@ import { cn } from '@/lib/utils';
 interface BookCardProps {
   book: Book;
   isToggling: boolean;
+  isSortDisabled: boolean;
   onEdit: (book: Book) => void;
   onDelete: (id: number) => void;
   onTogglePublished: (book: Book) => void;
@@ -19,45 +21,61 @@ interface BookCardProps {
 function BookCard({
   book,
   isToggling,
+  isSortDisabled,
   onEdit,
   onDelete,
   onTogglePublished,
 }: BookCardProps) {
+  const { setNodeRef, style, handleProps, isDragging } = useSortableBook(
+    book.book_id,
+    isSortDisabled
+  );
+
   return (
     <div
+      ref={setNodeRef}
+      style={style}
       className={cn(
-        'flex gap-4 rounded-xl border p-4 shadow-sm transition hover:shadow-md',
+        'relative flex items-center gap-4 rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md',
         book.published
           ? 'border-border bg-card'
-          : 'border-dashed border-border bg-muted/30'
+          : 'border-dashed border-border bg-muted/30',
+        isDragging && 'z-10 shadow-lg ring-2 ring-ring/30'
       )}
     >
+      {/* 並べ替えの持ち手 */}
+      <button
+        type="button"
+        {...handleProps}
+        aria-label={`「${book.title}」を並べ替え`}
+        title="ドラッグして並べ替え"
+        className="shrink-0 cursor-grab touch-none rounded-md p-1 text-muted-foreground/50 hover:bg-muted hover:text-muted-foreground active:cursor-grabbing disabled:cursor-not-allowed"
+      >
+        <GripVertical className="h-5 w-5" />
+      </button>
+
       <BookCover url={book.cover_url} alt={book.title} className="h-28 w-20" />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* ヘッダー: 表示順・印 / 書名・著者 / 公開トグル */}
+      <div className="flex min-w-0 flex-1 flex-col self-stretch">
+        {/* ヘッダー: 印 / 書名・著者 / 公開トグル */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span
-                className="inline-flex h-5 items-center rounded-md bg-muted px-1.5 text-[11px] font-semibold text-muted-foreground"
-                title="表示順"
-              >
-                #{book.sort_order}
-              </span>
-              {book.is_recommended && (
-                <span className="inline-flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600">
-                  <Star className="h-3 w-3 fill-current" />
-                  おすすめ
-                </span>
-              )}
-              {!book.published && (
-                <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                  下書き
-                </span>
-              )}
-            </div>
-            <h3 className="mt-1 truncate text-[15px] font-semibold text-foreground">
+            {(book.is_recommended || !book.published) && (
+              <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                {book.is_recommended && (
+                  <span className="inline-flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600">
+                    <Star className="h-3 w-3 fill-current" />
+                    おすすめ
+                  </span>
+                )}
+                {!book.published && (
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                    下書き
+                  </span>
+                )}
+              </div>
+            )}
+            <h3 className="truncate text-[15px] font-semibold text-foreground">
               {book.title}
             </h3>
             {book.author && (

@@ -52,6 +52,7 @@ export const MESSAGES = {
   },
   books: {
     empty: '書籍がまだありません',
+    reordered: '並び順を保存しました',
   },
   confirm: {
     deleteTimeline: {

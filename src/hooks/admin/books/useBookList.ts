@@ -11,6 +11,7 @@ import {
   BookResponse,
   BookDeleteResponse,
 } from '@/types/api/book';
+import { toBookRequest } from '@/lib/utils/book';
 import { exceptErrorHandling } from '@/lib/utils/exceptErrorHandling';
 import { useToastStore } from '@/stores/toastStore';
 import { logger } from '@/lib/logger';
@@ -20,18 +21,6 @@ interface UseBookListProps {
   books: Book[];
   showError: (message: string[]) => void;
 }
-
-// Book をリクエスト型へ変換（tags は Tag[] → name[]）
-const toRequest = (book: Book): BookRequest => ({
-  title: book.title,
-  author: book.author,
-  cover_url: book.cover_url,
-  comment: book.comment,
-  is_recommended: book.is_recommended,
-  published: book.published,
-  sort_order: book.sort_order,
-  tags: book.tags.map((tag) => tag.name),
-});
 
 /**
  * 書籍一覧の状態管理（削除・公開切り替え）。
@@ -79,7 +68,7 @@ function useBookList({ books, showError }: UseBookListProps) {
       try {
         await put<BookResponse, BookRequest>(
           API_ENDPOINTS.books.put(book.book_id),
-          { ...toRequest(book), published: !book.published }
+          { ...toBookRequest(book), published: !book.published }
         );
         logger.info('[books] 公開状態を更新しました', {
           bookId: book.book_id,

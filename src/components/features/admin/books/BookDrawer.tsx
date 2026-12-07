@@ -51,7 +51,6 @@ function BookDrawer({ formHooks }: BookDrawerProps) {
     handleTitleChange,
     handleAuthorChange,
     handleCommentChange,
-    handleSortOrderChange,
     removeCover,
     toggleRecommended,
     togglePublished,
@@ -283,27 +282,6 @@ function BookDrawer({ formHooks }: BookDrawerProps) {
               checked={form.published}
               onChange={togglePublished}
               label="公開する"
-            />
-          </div>
-
-          {/* sort_order */}
-          <div>
-            <label
-              htmlFor="book-sort-order"
-              className="mb-1.5 block text-sm font-medium text-foreground"
-            >
-              表示順
-              <span className="ml-1 text-xs font-normal text-muted-foreground">
-                おすすめタブの並び。小さいほど先頭
-              </span>
-            </label>
-            <Input
-              id="book-sort-order"
-              type="number"
-              min={0}
-              value={form.sortOrder}
-              onChange={handleSortOrderChange}
-              className="w-28"
             />
           </div>
         </div>
