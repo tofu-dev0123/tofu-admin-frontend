@@ -17,5 +17,5 @@ export function middleware(request: NextRequest) {
 // 認証ガードの対象は保護対象パスに限定する。
 // /login・/api・静的アセット・未定義パスは対象外（未定義パスは not-found で 404 になる）。
 export const config = {
-  matcher: ['/', '/account/:path*', '/posts/:path*'],
+  matcher: ['/', '/account/:path*', '/posts/:path*', '/books/:path*'],
 };

@@ -213,7 +213,10 @@ function BookDrawer({ formHooks }: BookDrawerProps) {
 
           {/* tags */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-foreground">
+            <label
+              htmlFor="book-tags"
+              className="mb-1.5 block text-sm font-medium text-foreground"
+            >
               タグ
               <span className="ml-1 text-xs font-normal text-muted-foreground">
                 最大 20 個 / 各 30 文字
@@ -240,6 +243,7 @@ function BookDrawer({ formHooks }: BookDrawerProps) {
                 </span>
               ))}
               <input
+                id="book-tags"
                 type="text"
                 value={tagInput}
                 onChange={handleTagInputChange}
