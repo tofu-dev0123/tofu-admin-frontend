@@ -36,7 +36,9 @@ const inputEvent = (value: string) =>
 const setup = () => {
   const showError = vi.fn();
   const onSaved = vi.fn();
-  const { result } = renderHook(() => useBookForm({ showError, onSaved }));
+  const { result } = renderHook(() =>
+    useBookForm({ showError, onSaved, nextSortOrder: 3 })
+  );
   return { result, showError, onSaved };
 };
 
@@ -46,7 +48,7 @@ describe('useBookForm', () => {
     useToastStore.setState({ toasts: [] });
   });
 
-  it('新規作成: 入力を POST し、トーストを出して閉じる', async () => {
+  it('新規作成: 入力を POST し（sort_order は末尾の値）、トーストを出して閉じる', async () => {
     vi.mocked(post).mockResolvedValue({
       message: '書籍を作成しました',
       book_id: 10,
@@ -58,7 +60,6 @@ describe('useBookForm', () => {
       result.current.handleTitleChange(inputEvent('達人プログラマー'));
       result.current.handleAuthorChange(inputEvent('  '));
       result.current.handleCommentChange(inputEvent('良い本'));
-      result.current.handleSortOrderChange(inputEvent('3'));
       result.current.toggleRecommended();
       result.current.togglePublished();
       result.current.handleTagInputChange(inputEvent('設計'));
