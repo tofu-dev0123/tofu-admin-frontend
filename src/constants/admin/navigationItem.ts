@@ -3,6 +3,7 @@ import {
   FileText,
   UserRound,
   Package,
+  BookOpen,
   CircleUser,
   type LucideIcon,
 } from 'lucide-react';
@@ -32,6 +33,7 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
     items: [
       { icon: UserRound, label: 'About', path: '/about' },
       { icon: Package, label: 'Products', path: '/products' },
+      { icon: BookOpen, label: 'Books', path: '/books' },
     ],
   },
   {
