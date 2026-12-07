@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# conventions（issue-driven）の /implement が呼ぶ入口。実体は scripts/check.sh。
+# .claude/.last-check への記録も check.sh が行う。
+set -euo pipefail
+
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh" "$@"

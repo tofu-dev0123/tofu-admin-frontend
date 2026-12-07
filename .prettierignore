@@ -5,3 +5,15 @@ node_modules
 
 # 画面モック（create-mock スキルの生成物）
 docs/mock
+
+# conventions の配布物（生成物。整形すると sync がドリフトとして止まる）
+.claude/.synced.json
+.claude/settings.json
+.claude/rules/shared
+.claude/agents/reviewer.md
+.claude/skills/bugfix
+.claude/skills/feature
+.claude/skills/implement
+.claude/skills/release
+.github/ISSUE_TEMPLATE/bug.md
+.github/ISSUE_TEMPLATE/implementation.md

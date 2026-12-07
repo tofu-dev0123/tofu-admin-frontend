@@ -42,7 +42,7 @@ direnv allow 済みなら下記をそのまま、未使用なら `nix develop --
 | `pnpm test`       | テスト実行（Vitest、1回）             |
 | `pnpm test:watch` | テスト監視実行（Vitest）              |
 
-> ファイル編集後は PostToolUse フックで対象ファイルに `prettier --write` + `eslint --fix` が自動実行される（`.claude/settings.json`、`direnv exec` 経由でローカルバイナリを実行）。コミット前には `pnpm type` で型エラーがないことを確認する。
+> ファイル編集後は PostToolUse フック（配布の `run-format.sh`）が `./scripts/format <ファイル>` を呼び、`prettier --write` + `eslint --fix` を実行する。まとめての検証は `./scripts/check`（lint + type + prettier --check + vitest）。
 
 ## ディレクトリ規約（`src/` 配下）
 
@@ -104,19 +104,17 @@ Prettier（`.prettierrc.json`）/ ESLint（`eslint.config.mjs`）が正。手書
 
 ## ブランチ・コミット規約
 
-- ベースブランチは **develop**（開発の最新版・統合ブランチ）。作業ブランチはここから切る。
-- 環境ブランチへの昇格でデプロイする（環境ブランチ運用 / デプロイ基盤は Vercel）。
-  - `develop → staging` の PR をマージ → **dev 環境**へデプロイ。
-  - `staging → production` の PR をマージ → **本番環境**へデプロイ。
-  - `production` への push をトリガーに Actions が `main` を fast-forward 同期する（**main = 本番ミラー**。GitHub デフォルトブランチ）。`.github/workflows/sync-main.yml`。
-- ブランチ命名は `feature/issue#<番号>`（Issue 起点）。
-- CI（`.github/workflows/ci.yml`）は **develop への PR** で lint / type / test / build を実行する。昇格 PR（staging / production 宛）は検証済みコードの移動なので CI は回さない。
-- コミットメッセージに `Co-Authored-By: Claude` は付けない。PR 本文に Claude のフッターを付けない。
-- コミットは明示的に依頼されたときのみ作成する。
+conventions（flow-develop・issue-driven）が配る `.claude/rules/shared/branch-flow.md`・`issue-driven.md`・`common.md` に従う。要点:
+
+- 作業ブランチは **develop** から切り、PR も develop 宛て。ブランチ名・コミットの type は Issue のラベルで決まる（`feature/issue#N` / `fix/issue#N` / `chore/issue#N` など）。
+- `develop → main` の昇格 PR（`/release`）をマージすると **本番環境**へデプロイされる（デプロイ基盤は Vercel、Production Branch は `main`）。`develop`・`main` への直接 push は `protect-branch.sh` が止める。
+- CI（`.github/workflows/ci.yml`）は **develop への PR** で lint / type / test / build を実行する。昇格 PR（main 宛）は検証済みコードの移動なので CI は回さない。
+- `.claude/settings.json`・`.claude/hooks/` の配布物・`.claude/rules/shared/` などは生成物なので直接編集しない。このリポジトリ固有の設定は `.claude/project.settings.json` に書く。
 
 ## プロジェクト固有スキル
 
-- `feature` / `bugfix` / `implement` / `cleanup`: Issue 駆動の開発フロー（起票 → 実装・レビュー・PR → マージ後処理）。詳細は `.claude/rules/dev-flow.md`。
+- `feature` / `bugfix` / `implement` / `release`: conventions が配る Issue 駆動の開発フローとリリース。
+- `cleanup`: マージ後の後片付け（このリポジトリ独自）。固有の事項は `.claude/rules/dev-flow.md`。
 - `create-ui-component`: shadcn/ui 規約に沿った UI コンポーネント雛形を生成。
 - `create-mock`: 画面モックを HTML で作成し、Playwright MCP でスクショを撮って `docs/mock/` に保存。
 
