@@ -7,6 +7,7 @@ import {
 } from '@dnd-kit/sortable';
 import type useBookList from '@/hooks/admin/books/useBookList';
 import type useBookReorder from '@/hooks/admin/books/useBookReorder';
+import type useBooksMain from '@/hooks/admin/books/useBooksMain';
 import BookCard from '@/components/features/admin/books/BookCard';
 import { Book } from '@/types/api/book';
 import { MESSAGES } from '@/constants/messages';
@@ -14,14 +15,19 @@ import { MESSAGES } from '@/constants/messages';
 interface BooksListProps {
   listHooks: ReturnType<typeof useBookList>;
   reorderHooks: ReturnType<typeof useBookReorder>;
+  lockState: ReturnType<typeof useBooksMain>['lockState'];
   onEdit: (book: Book) => void;
 }
 
 /** 書籍一覧（カード形式・縦並び。持ち手を掴んで並べ替える） */
-function BooksList({ listHooks, reorderHooks, onEdit }: BooksListProps) {
-  const { togglingId, isDeleting, openDelete, togglePublished } = listHooks;
-  const { orderedBooks, isReordering, sensors, accessibility, handleDragEnd } =
-    reorderHooks;
+function BooksList({
+  listHooks,
+  reorderHooks,
+  lockState,
+  onEdit,
+}: BooksListProps) {
+  const { togglingId, openDelete, togglePublished } = listHooks;
+  const { orderedBooks, sensors, accessibility, handleDragEnd } = reorderHooks;
 
   if (orderedBooks.length === 0) {
     return (
@@ -49,8 +55,8 @@ function BooksList({ listHooks, reorderHooks, onEdit }: BooksListProps) {
               key={book.book_id}
               book={book}
               isToggling={togglingId === book.book_id}
-              isSortDisabled={isReordering || togglingId !== null || isDeleting}
-              isActionDisabled={isReordering}
+              isSortDisabled={lockState.isSortDisabled}
+              isActionDisabled={lockState.isActionDisabled}
               onEdit={onEdit}
               onDelete={openDelete}
               onTogglePublished={togglePublished}

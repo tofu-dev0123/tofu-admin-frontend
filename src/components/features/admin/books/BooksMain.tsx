@@ -16,8 +16,14 @@ interface BooksMainProps {
 }
 
 function BooksMain({ books }: BooksMainProps) {
-  const { listHooks, reorderHooks, formHooks, errorModalHooks, stats } =
-    useBooksMain({ books });
+  const {
+    listHooks,
+    reorderHooks,
+    lockState,
+    formHooks,
+    errorModalHooks,
+    stats,
+  } = useBooksMain({ books });
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 lg:px-8">
@@ -50,6 +56,7 @@ function BooksMain({ books }: BooksMainProps) {
       <BooksList
         listHooks={listHooks}
         reorderHooks={reorderHooks}
+        lockState={lockState}
         onEdit={formHooks.openEdit}
       />
 

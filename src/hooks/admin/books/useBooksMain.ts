@@ -18,12 +18,20 @@ function useBooksMain({ books }: UseBooksMainProps) {
     books,
     showError: errorModalHooks.showError,
   });
+  // 保存が重なって古い値で上書きしないよう、片方の保存中はもう片方を止める
+  const isListSaving = listHooks.togglingId !== null || listHooks.isDeleting;
   const reorderHooks = useBookReorder({
     books: listHooks.books,
     showError: errorModalHooks.showError,
     refetch: listHooks.refetch,
-    isLocked: listHooks.togglingId !== null || listHooks.isDeleting,
+    isLocked: isListSaving,
   });
+  const lockState = {
+    // 公開トグル・削除の保存中、または並べ替えの保存中は並べ替えさせない
+    isSortDisabled: isListSaving || reorderHooks.isReordering,
+    // 並べ替えの保存中は公開トグル・編集・削除をさせない
+    isActionDisabled: reorderHooks.isReordering,
+  };
   const formHooks = useBookForm({
     showError: errorModalHooks.showError,
     onSaved: listHooks.refetch,
@@ -43,6 +51,7 @@ function useBooksMain({ books }: UseBooksMainProps) {
   return {
     listHooks,
     reorderHooks,
+    lockState,
     formHooks,
     errorModalHooks,
     stats,
