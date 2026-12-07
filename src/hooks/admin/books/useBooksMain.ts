@@ -22,6 +22,7 @@ function useBooksMain({ books }: UseBooksMainProps) {
     books: listHooks.books,
     showError: errorModalHooks.showError,
     refetch: listHooks.refetch,
+    isLocked: listHooks.togglingId !== null || listHooks.isDeleting,
   });
   const formHooks = useBookForm({
     showError: errorModalHooks.showError,

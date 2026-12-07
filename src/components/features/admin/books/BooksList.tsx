@@ -19,8 +19,9 @@ interface BooksListProps {
 
 /** 書籍一覧（カード形式・縦並び。持ち手を掴んで並べ替える） */
 function BooksList({ listHooks, reorderHooks, onEdit }: BooksListProps) {
-  const { togglingId, openDelete, togglePublished } = listHooks;
-  const { orderedBooks, isReordering, sensors, handleDragEnd } = reorderHooks;
+  const { togglingId, isDeleting, openDelete, togglePublished } = listHooks;
+  const { orderedBooks, isReordering, sensors, accessibility, handleDragEnd } =
+    reorderHooks;
 
   if (orderedBooks.length === 0) {
     return (
@@ -35,6 +36,7 @@ function BooksList({ listHooks, reorderHooks, onEdit }: BooksListProps) {
       id="books-sortable"
       sensors={sensors}
       collisionDetection={closestCenter}
+      accessibility={accessibility}
       onDragEnd={handleDragEnd}
     >
       <SortableContext
@@ -47,7 +49,8 @@ function BooksList({ listHooks, reorderHooks, onEdit }: BooksListProps) {
               key={book.book_id}
               book={book}
               isToggling={togglingId === book.book_id}
-              isSortDisabled={isReordering}
+              isSortDisabled={isReordering || togglingId !== null || isDeleting}
+              isActionDisabled={isReordering}
               onEdit={onEdit}
               onDelete={openDelete}
               onTogglePublished={togglePublished}

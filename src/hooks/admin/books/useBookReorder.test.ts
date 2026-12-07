@@ -37,11 +37,11 @@ const dragEnd = (activeId: number, overId: number | null) =>
     over: overId === null ? null : { id: overId },
   }) as unknown as DragEndEvent;
 
-const setup = () => {
+const setup = ({ list = books, isLocked = false } = {}) => {
   const showError = vi.fn();
   const refetch = vi.fn().mockResolvedValue(undefined);
   const { result } = renderHook(() =>
-    useBookReorder({ books, showError, refetch })
+    useBookReorder({ books: list, showError, refetch, isLocked })
   );
   return { result, showError, refetch };
 };
@@ -67,7 +67,40 @@ describe('useBookReorder', () => {
     ]);
   });
 
-  it('先頭を末尾へ移すと、位置が変わった書籍すべてを新しい順番で PUT する', async () => {
+  it('ほかの保存中（isLocked）は並べ替えを受け付けない', async () => {
+    const { result, refetch } = setup({ isLocked: true });
+
+    await act(() => result.current.handleDragEnd(dragEnd(10, 30)));
+
+    expect(put).not.toHaveBeenCalled();
+    expect(refetch).not.toHaveBeenCalled();
+  });
+
+  it('sort_order が飛び飛び（0, 2, 5）なら 0, 1, 2 に振り直し、値が変わる書籍を送る', async () => {
+    vi.mocked(put).mockResolvedValue({ message: 'ok', book_id: 0 });
+    const { result } = setup({
+      list: [make(1, 0), make(2, 2), make(3, 5)],
+    });
+
+    // 2 と 3 を入れ替える → [1, 3, 2]。1（0→0）と 2（2→2）は値が変わらないので送らない
+    await act(() => result.current.handleDragEnd(dragEnd(3, 2)));
+
+    expect(putOrders()).toEqual([['/api/admin/books/3', 1]]);
+  });
+
+  it('読み上げ文は書名と位置を日本語で伝える', () => {
+    const { result } = setup();
+    const { announcements } = result.current.accessibility;
+
+    expect(
+      announcements.onDragEnd({
+        active: { id: 10 },
+        over: { id: 30 },
+      } as unknown as Parameters<typeof announcements.onDragEnd>[0])
+    ).toBe(MESSAGES.books.reorder.dropped('book10', 3));
+  });
+
+  it('先頭を末尾へ移すと、振り直した値が変わる書籍すべてを新しい順番で PUT する', async () => {
     vi.mocked(put).mockResolvedValue({ message: 'ok', book_id: 0 });
     const { result, refetch } = setup();
 

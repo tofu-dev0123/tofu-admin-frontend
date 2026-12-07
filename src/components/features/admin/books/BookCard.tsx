@@ -11,7 +11,10 @@ import { cn } from '@/lib/utils';
 interface BookCardProps {
   book: Book;
   isToggling: boolean;
+  // ほかの保存（公開トグル・削除）の最中は並べ替えさせない
   isSortDisabled: boolean;
+  // 並べ替えの保存中は公開トグル・編集・削除をさせない（古い値での上書きを防ぐ）
+  isActionDisabled: boolean;
   onEdit: (book: Book) => void;
   onDelete: (id: number) => void;
   onTogglePublished: (book: Book) => void;
@@ -22,6 +25,7 @@ function BookCard({
   book,
   isToggling,
   isSortDisabled,
+  isActionDisabled,
   onEdit,
   onDelete,
   onTogglePublished,
@@ -47,6 +51,7 @@ function BookCard({
       <button
         type="button"
         {...handleProps}
+        disabled={isSortDisabled}
         aria-label={`「${book.title}」を並べ替え`}
         title="ドラッグして並べ替え"
         className="shrink-0 cursor-grab touch-none rounded-md p-1 text-muted-foreground/50 hover:bg-muted hover:text-muted-foreground active:cursor-grabbing disabled:cursor-not-allowed"
@@ -86,7 +91,7 @@ function BookCard({
           </div>
           <Toggle
             checked={book.published}
-            disabled={isToggling}
+            disabled={isToggling || isActionDisabled}
             onChange={() => onTogglePublished(book)}
             label="公開状態"
           />
@@ -117,6 +122,7 @@ function BookCard({
               variant="ghost"
               size="icon-sm"
               onClick={() => onEdit(book)}
+              disabled={isActionDisabled}
               title="編集"
               aria-label="編集"
             >
@@ -127,6 +133,7 @@ function BookCard({
               variant="ghost-destructive"
               size="icon-sm"
               onClick={() => onDelete(book.book_id)}
+              disabled={isActionDisabled}
               title="削除"
               aria-label="削除"
             >

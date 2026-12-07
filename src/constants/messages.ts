@@ -53,6 +53,17 @@ export const MESSAGES = {
   books: {
     empty: '書籍がまだありません',
     reordered: '並び順を保存しました',
+    // 並べ替えのスクリーンリーダー向け読み上げ
+    reorder: {
+      instructions:
+        '並べ替えるには、スペースキーかエンターキーで掴み、上下の矢印キーで移動し、もう一度スペースキーかエンターキーで置きます。エスケープキーで取り消します。',
+      picked: (title: string) => `「${title}」を掴みました。`,
+      moved: (title: string, position: number) =>
+        `「${title}」を ${position} 番目に移動しました。`,
+      dropped: (title: string, position: number) =>
+        `「${title}」を ${position} 番目に置きました。`,
+      cancelled: (title: string) => `「${title}」の並べ替えを取り消しました。`,
+    },
   },
   confirm: {
     deleteTimeline: {
