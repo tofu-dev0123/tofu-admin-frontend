@@ -43,4 +43,10 @@ export const API_ENDPOINTS = {
     put: (id: number) => `/api/admin/products/${id}`,
     delete: (id: number) => `/api/admin/products/${id}`,
   },
+  books: {
+    get: '/api/admin/books',
+    post: '/api/admin/books',
+    put: (id: number) => `/api/admin/books/${id}`,
+    delete: (id: number) => `/api/admin/books/${id}`,
+  },
 };

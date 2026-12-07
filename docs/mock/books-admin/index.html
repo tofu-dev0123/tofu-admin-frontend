@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Books 設定 モック</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      body {
+        font-family:
+          ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+          'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      }
+      .switch { position: relative; display: inline-flex; height: 20px; width: 36px; flex-shrink: 0; align-items: center; border-radius: 9999px; transition: background-color .2s; cursor: pointer; }
+      .switch > span { display: inline-block; height: 16px; width: 16px; transform: translateX(2px); border-radius: 9999px; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+      .switch.on { background: #18181b; }
+      .switch.on > span { transform: translateX(18px); }
+      .switch.off { background: #d4d4d8; }
+    </style>
+  </head>
+  <body class="bg-zinc-50 text-zinc-900">
+    <!-- ===== 左固定サイドバー（ダーク・モダン） ===== -->
+    <aside class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-zinc-950 text-zinc-300">
+      <div class="flex h-16 items-center gap-2.5 px-5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-sm font-bold text-zinc-950">T</div>
+        <span class="text-[15px] font-semibold tracking-tight text-white">Tofu Admin</span>
+      </div>
+      <nav class="flex flex-1 flex-col gap-0.5 px-3 py-3">
+        <p class="px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-600">Menu</p>
+        <a href="#" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition hover:bg-zinc-900 hover:text-white">
+          <i data-lucide="layout-dashboard" class="h-[18px] w-[18px]"></i> ダッシュボード
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition hover:bg-zinc-900 hover:text-white">
+          <i data-lucide="file-text" class="h-[18px] w-[18px]"></i> 投稿
+        </a>
+        <p class="px-3 pb-1.5 pt-4 text-[11px] font-semibold uppercase tracking-wider text-zinc-600">公開サイト</p>
+        <a href="#" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition hover:bg-zinc-900 hover:text-white">
+          <i data-lucide="user-round" class="h-[18px] w-[18px]"></i> About
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition hover:bg-zinc-900 hover:text-white">
+          <i data-lucide="package" class="h-[18px] w-[18px]"></i> Products
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-lg bg-white px-3 py-2 text-sm font-medium text-zinc-950 shadow-sm">
+          <i data-lucide="book-open" class="h-[18px] w-[18px]"></i> Books
+        </a>
+        <p class="px-3 pb-1.5 pt-4 text-[11px] font-semibold uppercase tracking-wider text-zinc-600">設定</p>
+        <a href="#" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition hover:bg-zinc-900 hover:text-white">
+          <i data-lucide="circle-user" class="h-[18px] w-[18px]"></i> アカウント
+        </a>
+      </nav>
+      <div class="border-t border-zinc-800 p-3">
+        <div class="flex items-center gap-3 rounded-lg px-2 py-2">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-800 text-sm font-semibold text-white">T</div>
+          <div class="min-w-0 flex-1 leading-tight">
+            <p class="truncate text-sm font-medium text-white">tofu 管理者</p>
+            <p class="truncate text-xs text-zinc-500">@tofu_admin</p>
+          </div>
+          <button class="rounded-md p-1.5 text-zinc-500 transition hover:bg-zinc-900 hover:text-white" title="ログアウト">
+            <i data-lucide="log-out" class="h-[18px] w-[18px]"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== メインコンテンツ ===== -->
+    <div class="pl-64">
+      <header class="sticky top-0 z-40 flex h-16 items-center border-b border-zinc-200 bg-zinc-50/80 px-8 backdrop-blur">
+        <div class="flex items-center gap-2 text-sm text-zinc-500"><span>公開サイト</span><i data-lucide="chevron-right" class="h-4 w-4"></i><span class="font-medium text-zinc-900">Books</span></div>
+      </header>
+      <main class="mx-auto w-full max-w-5xl px-8 py-8">
+        <div class="mb-6 flex items-start justify-between">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight">Books 設定</h1>
+            <p class="mt-1 text-sm text-zinc-500">公開サイトに掲載する書籍（最近読んだ書籍・おすすめ書籍）を管理します。</p>
+          </div>
+          <button onclick="openDrawer()" class="inline-flex h-10 items-center gap-1.5 rounded-md bg-zinc-900 px-4 text-sm font-medium text-white shadow-sm"><i data-lucide="plus" class="h-4 w-4"></i> 書籍を追加</button>
+        </div>
+        <div class="mb-6 grid grid-cols-3 gap-4"><div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm"><p class="text-xs font-medium text-zinc-500">総数</p><p class="mt-1 text-2xl font-bold tracking-tight ">4</p></div><div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm"><p class="text-xs font-medium text-zinc-500">公開中</p><p class="mt-1 text-2xl font-bold tracking-tight text-emerald-600">3</p></div><div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm"><p class="text-xs font-medium text-zinc-500">おすすめ</p><p class="mt-1 text-2xl font-bold tracking-tight text-amber-600">2</p></div></div>
+        <p class="mb-3 text-xs text-zinc-500">持ち手を掴んで並べ替えると、公開サイトの「おすすめ書籍」タブの並び順になります（保存は自動）。</p>
+        <div id="list" class="flex flex-col gap-3">
+          <div draggable="true" class="book flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <button class="handle cursor-grab rounded-md p-1 text-zinc-300 hover:bg-zinc-100 hover:text-zinc-500 active:cursor-grabbing" title="ドラッグして並べ替え"><i data-lucide="grip-vertical" class="h-5 w-5"></i></button>
+            <div class="h-28 w-20 shrink-0 overflow-hidden rounded-md border border-zinc-200"><div class="flex h-full w-full items-end bg-amber-200 p-1.5 text-[9px] font-semibold leading-tight text-zinc-700">達人プログラマー</div></div>
+            <div class="flex min-w-0 flex-1 flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5"><span class="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600"><i data-lucide="star" class="h-3 w-3 fill-current"></i> おすすめ</span></div>
+                  <h3 class="mt-1 truncate text-[15px] font-semibold">達人プログラマー</h3>
+                  <p class="truncate text-xs text-zinc-500">David Thomas, Andrew Hunt</p>
+                </div>
+                <span class="switch on"><span></span></span>
+              </div>
+              <p class="mt-1.5 line-clamp-1 text-xs text-zinc-500">何度読んでも発見がある一冊。</p>
+              <div class="mt-auto flex items-center justify-between pt-2">
+                <div class="flex flex-wrap gap-1"><span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">設計</span><span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">キャリア</span></div>
+                <div class="flex gap-1">
+                  <button onclick="openDrawer()" class="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100"><i data-lucide="pencil" class="h-4 w-4"></i></button>
+                  <button class="rounded-md p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div draggable="true" class="book flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <button class="handle cursor-grab rounded-md p-1 text-zinc-300 hover:bg-zinc-100 hover:text-zinc-500 active:cursor-grabbing" title="ドラッグして並べ替え"><i data-lucide="grip-vertical" class="h-5 w-5"></i></button>
+            <div class="h-28 w-20 shrink-0 overflow-hidden rounded-md border border-zinc-200"><div class="flex h-full w-full items-end bg-sky-200 p-1.5 text-[9px] font-semibold leading-tight text-zinc-700">リーダブルコード</div></div>
+            <div class="flex min-w-0 flex-1 flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5"><span class="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600"><i data-lucide="star" class="h-3 w-3 fill-current"></i> おすすめ</span></div>
+                  <h3 class="mt-1 truncate text-[15px] font-semibold">リーダブルコード</h3>
+                  <p class="truncate text-xs text-zinc-500">Dustin Boswell</p>
+                </div>
+                <span class="switch on"><span></span></span>
+              </div>
+              <p class="mt-1.5 line-clamp-1 text-xs text-zinc-500">命名の考え方が変わった。</p>
+              <div class="mt-auto flex items-center justify-between pt-2">
+                <div class="flex flex-wrap gap-1"><span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">コード品質</span></div>
+                <div class="flex gap-1">
+                  <button onclick="openDrawer()" class="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100"><i data-lucide="pencil" class="h-4 w-4"></i></button>
+                  <button class="rounded-md p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div draggable="true" class="book flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <button class="handle cursor-grab rounded-md p-1 text-zinc-300 hover:bg-zinc-100 hover:text-zinc-500 active:cursor-grabbing" title="ドラッグして並べ替え"><i data-lucide="grip-vertical" class="h-5 w-5"></i></button>
+            <div class="h-28 w-20 shrink-0 overflow-hidden rounded-md border border-zinc-200"><div class="flex h-full w-full items-end bg-emerald-200 p-1.5 text-[9px] font-semibold leading-tight text-zinc-700">ドメイン駆動設計入門</div></div>
+            <div class="flex min-w-0 flex-1 flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5"></div>
+                  <h3 class="mt-1 truncate text-[15px] font-semibold">ドメイン駆動設計入門</h3>
+                  <p class="truncate text-xs text-zinc-500">成瀬 允宣</p>
+                </div>
+                <span class="switch on"><span></span></span>
+              </div>
+              <p class="mt-1.5 line-clamp-1 text-xs text-zinc-500">DDD の入口として読みやすい。</p>
+              <div class="mt-auto flex items-center justify-between pt-2">
+                <div class="flex flex-wrap gap-1"><span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">DDD</span></div>
+                <div class="flex gap-1">
+                  <button onclick="openDrawer()" class="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100"><i data-lucide="pencil" class="h-4 w-4"></i></button>
+                  <button class="rounded-md p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div draggable="true" class="book flex items-center gap-4 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/60 p-4 shadow-sm">
+            <button class="handle cursor-grab rounded-md p-1 text-zinc-300 hover:bg-zinc-100 hover:text-zinc-500 active:cursor-grabbing" title="ドラッグして並べ替え"><i data-lucide="grip-vertical" class="h-5 w-5"></i></button>
+            <div class="h-28 w-20 shrink-0 overflow-hidden rounded-md border border-zinc-200"><div class="flex h-full w-full items-center justify-center bg-zinc-100 text-zinc-300"><i data-lucide="book" class="h-6 w-6"></i></div></div>
+            <div class="flex min-w-0 flex-1 flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5"><span class="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400">下書き</span></div>
+                  <h3 class="mt-1 truncate text-[15px] font-semibold">Clean Architecture</h3>
+                  <p class="truncate text-xs text-zinc-500">Robert C. Martin</p>
+                </div>
+                <span class="switch off"><span></span></span>
+              </div>
+              <p class="mt-1.5 line-clamp-1 text-xs text-zinc-500"></p>
+              <div class="mt-auto flex items-center justify-between pt-2">
+                <div class="flex flex-wrap gap-1"><span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">設計</span></div>
+                <div class="flex gap-1">
+                  <button onclick="openDrawer()" class="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100"><i data-lucide="pencil" class="h-4 w-4"></i></button>
+                  <button class="rounded-md p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="scrim" onclick="closeDrawer()" class="fixed inset-0 z-50 hidden bg-zinc-900/40 backdrop-blur-sm"></div>
+    <aside id="drawer" class="fixed inset-y-0 right-0 z-50 flex w-[420px] translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300">
+      <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+        <h2 class="text-[15px] font-semibold">書籍を編集</h2>
+        <button onclick="closeDrawer()" class="rounded-md p-1.5 text-zinc-400"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+      <div class="flex-1 space-y-5 overflow-y-auto px-6 py-6">
+        <div>
+          <div class="mb-1.5 flex justify-between"><label class="text-sm font-medium">書名<span class="ml-1 text-red-500">*</span></label><span class="text-xs text-zinc-400">8 / 255</span></div>
+          <input value="達人プログラマー" class="h-9 w-full rounded-md border border-zinc-200 px-3 text-sm shadow-sm" />
+        </div>
+        <div>
+          <div class="mb-1.5 flex justify-between"><label class="text-sm font-medium">著者</label><span class="text-xs text-zinc-400">25 / 255</span></div>
+          <input value="David Thomas, Andrew Hunt" class="h-9 w-full rounded-md border border-zinc-200 px-3 text-sm shadow-sm" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium">表紙画像 <span class="text-xs font-normal text-zinc-400">5MB 以下 / jpg・png</span></label>
+          <div class="flex items-end gap-3">
+            <div class="h-32 w-24 overflow-hidden rounded-md border border-zinc-200"><div class="flex h-full w-full items-end bg-amber-200 p-1.5 text-[9px] font-semibold text-zinc-700">達人プログラマー</div></div>
+            <div class="flex flex-col gap-1.5">
+              <button class="inline-flex h-8 items-center gap-1.5 rounded-md border border-zinc-200 px-3 text-xs font-medium"><i data-lucide="upload" class="h-3.5 w-3.5"></i> 画像を選択</button>
+              <button class="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium text-zinc-500"><i data-lucide="x" class="h-3.5 w-3.5"></i> 表紙を外す</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="mb-1.5 flex justify-between"><label class="text-sm font-medium">ひと言感想</label><span class="text-xs text-zinc-400">14 / 2000</span></div>
+          <textarea rows="3" class="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm shadow-sm">何度読んでも発見がある一冊。</textarea>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium">タグ <span class="text-xs font-normal text-zinc-400">最大 20 個 / 各 30 文字</span></label>
+          <div class="flex flex-wrap items-center gap-1.5 rounded-md border border-zinc-200 p-2 shadow-sm">
+            <span class="rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium">設計 ×</span><span class="rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium">キャリア ×</span>
+            <input placeholder="タグを入力して Enter" class="min-w-[120px] flex-1 px-1 py-1 text-sm outline-none" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50/60 px-4 py-3">
+          <div><p class="text-sm font-medium">おすすめに表示</p><p class="text-xs text-zinc-500">公開サイトの「おすすめ書籍」タブに表示します。</p></div>
+          <span class="switch on"><span></span></span>
+        </div>
+        <div class="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50/60 px-4 py-3">
+          <div><p class="text-sm font-medium">公開する</p><p class="text-xs text-zinc-500">オフの場合は公開サイトに表示されません。</p></div>
+          <span class="switch on"><span></span></span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-zinc-100 px-6 py-4">
+        <button onclick="closeDrawer()" class="h-9 rounded-md px-4 text-sm font-medium text-zinc-600">キャンセル</button>
+        <button class="inline-flex h-9 items-center gap-1.5 rounded-md bg-zinc-900 px-4 text-sm font-medium text-white"><i data-lucide="check" class="h-4 w-4"></i> 保存</button>
+      </div>
+    </aside>
+
+    <script>
+      lucide.createIcons();
+      function openDrawer() {
+        document.getElementById('scrim').classList.remove('hidden');
+        document.getElementById('drawer').classList.remove('translate-x-full');
+      }
+      function closeDrawer() {
+        document.getElementById('scrim').classList.add('hidden');
+        document.getElementById('drawer').classList.add('translate-x-full');
+      }
+      if (location.hash === '#drawer') openDrawer();
+      // モック用の簡易ドラッグ並べ替え
+      let dragging = null;
+      document.querySelectorAll('.book').forEach((el) => {
+        el.addEventListener('dragstart', () => { dragging = el; el.classList.add('opacity-50'); });
+        el.addEventListener('dragend', () => { el.classList.remove('opacity-50'); dragging = null; });
+        el.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (!dragging || dragging === el) return;
+          const r = el.getBoundingClientRect();
+          const after = e.clientY > r.top + r.height / 2;
+          el.parentNode.insertBefore(dragging, after ? el.nextSibling : el);
+        });
+      });
+    </script>
+  </body>
+</html>
