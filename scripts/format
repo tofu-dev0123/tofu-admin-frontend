@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# 指定したファイルを整形する: ./scripts/format <ファイル>...
+# prettier --write（ts/tsx/js/jsx/mjs/json/css/md）と eslint --fix（ts/tsx/js/jsx/mjs）。
+# 対象外の拡張子・存在しないファイルは読み飛ばす。
+# node が PATH に無い場合は direnv（無ければ nix develop）経由で自身を再実行する。
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if ! command -v node >/dev/null 2>&1; then
+  if [ -n "${FORMAT_IN_DEVSHELL:-}" ]; then
+    echo "==> devShell 内でも node が見つかりません。flake.nix を確認してください。" >&2
+    exit 1
+  fi
+  export FORMAT_IN_DEVSHELL=1
+  if command -v direnv >/dev/null 2>&1; then
+    exec direnv exec "$ROOT" "$ROOT/scripts/format" "$@"
+  fi
+  exec nix develop "$ROOT" --command "$ROOT/scripts/format" "$@"
+fi
+
+BIN="$ROOT/node_modules/.bin"
+status=0
+
+for f in "$@"; do
+  [ -f "$f" ] || continue
+  case "$f" in
+    *.ts | *.tsx | *.js | *.jsx | *.mjs | *.json | *.css | *.md)
+      "$BIN/prettier" --write --log-level warn "$f" || status=1
+      ;;
+  esac
+  case "$f" in
+    *.ts | *.tsx | *.js | *.jsx | *.mjs)
+      "$BIN/eslint" --fix --no-warn-ignored "$f" || status=1
+      ;;
+  esac
+done
+
+exit "$status"
