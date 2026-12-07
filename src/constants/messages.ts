@@ -26,6 +26,12 @@ export const MESSAGES = {
     product: {
       titleRequired: 'タイトルの入力は必須です',
     },
+    book: {
+      titleRequired: '書名の入力は必須です',
+      titleMaxLength: '書名は255文字以内で入力してください',
+      authorMaxLength: '著者は255文字以内で入力してください',
+      commentMaxLength: 'ひと言感想は2000文字以内で入力してください',
+    },
     slug: {
       format: 'スラグは小文字英数字とハイフンで入力してください',
       maxLength: 'スラグは50文字以内で入力してください',
@@ -44,6 +50,9 @@ export const MESSAGES = {
   products: {
     empty: 'プロダクトがまだありません',
   },
+  books: {
+    empty: '書籍がまだありません',
+  },
   confirm: {
     deleteTimeline: {
       title: '年表を削除しますか？',
@@ -51,6 +60,10 @@ export const MESSAGES = {
     },
     deleteProduct: {
       title: 'プロダクトを削除しますか？',
+      description: 'この操作は取り消せません。',
+    },
+    deleteBook: {
+      title: '書籍を削除しますか？',
       description: 'この操作は取り消せません。',
     },
   },

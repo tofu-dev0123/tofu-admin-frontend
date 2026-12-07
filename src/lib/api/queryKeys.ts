@@ -22,4 +22,5 @@ export const queryKeys = {
   profile: ['profile'] as const,
   timelines: ['timelines'] as const,
   products: ['products'] as const,
+  books: ['books'] as const,
 };
