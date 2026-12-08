@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { post, put } from '@/lib/api/http';
 import { API_ENDPOINTS } from '@/lib/api/endpoint';
 import { Book, BookRequest, BookResponse } from '@/types/api/book';
+import { shiftSortOrders, toBookRequest } from '@/lib/utils/book';
 import { exceptErrorHandling } from '@/lib/utils/exceptErrorHandling';
 import { useToastStore } from '@/stores/toastStore';
 import { logger } from '@/lib/logger';
@@ -63,14 +64,15 @@ interface UseBookFormProps {
   showError: (message: string[]) => void;
   // 保存成功時に一覧を再取得するためのコールバック
   onSaved: () => Promise<void> | void;
-  // 新規作成した書籍を一覧の末尾に置くための sort_order
-  nextSortOrder: number;
+  // 今の一覧（新規作成時に既存の書籍を後ろへずらすために使う）
+  books: Book[];
 }
 
 /**
  * 書籍の作成・編集フォーム（スライドオーバー）。
+ * 新規作成した書籍は一覧の先頭（sort_order = 0）に入れ、既存の書籍を 1 つずつ後ろへずらす。
  */
-function useBookForm({ showError, onSaved, nextSortOrder }: UseBookFormProps) {
+function useBookForm({ showError, onSaved, books }: UseBookFormProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<'new' | 'edit'>('new');
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -89,7 +91,7 @@ function useBookForm({ showError, onSaved, nextSortOrder }: UseBookFormProps) {
   const openCreate = () => {
     setMode('new');
     setEditingId(null);
-    setForm({ ...EMPTY_FORM, sortOrder: nextSortOrder });
+    setForm(EMPTY_FORM);
     setTagInput('');
     setIsOpen(true);
   };
@@ -177,6 +179,8 @@ function useBookForm({ showError, onSaved, nextSortOrder }: UseBookFormProps) {
       return;
     }
     setIsSubmitting(true);
+    // 新規作成で既存の書籍をずらし始めたか（失敗時に再取得して実データにそろえる）
+    let hasShifted = false;
     try {
       const request: BookRequest = {
         title: form.title,
@@ -185,16 +189,27 @@ function useBookForm({ showError, onSaved, nextSortOrder }: UseBookFormProps) {
         comment: toNullable(form.comment),
         is_recommended: form.isRecommended,
         published: form.published,
-        sort_order: form.sortOrder,
+        // 新規作成は先頭（0）に入れる。編集は今の位置のまま
+        sort_order: mode === 'new' ? 0 : form.sortOrder,
         tags: form.tags,
       };
       if (mode === 'new') {
+        // 先に既存の書籍を下から順に後ろへずらし、空いた先頭（0）に作成する
+        const shifted = shiftSortOrders(books);
+        for (const { book, sortOrder } of shifted) {
+          hasShifted = true;
+          await put<BookResponse, BookRequest>(
+            API_ENDPOINTS.books.put(book.book_id),
+            { ...toBookRequest(book), sort_order: sortOrder }
+          );
+        }
         const response = await post<BookResponse, BookRequest>(
           API_ENDPOINTS.books.post,
           request
         );
         logger.info('[books] 書籍を作成しました', {
           bookId: response.book_id,
+          shifted: shifted.length,
         });
         useToastStore.getState().show({
           type: 'success',
@@ -214,11 +229,12 @@ function useBookForm({ showError, onSaved, nextSortOrder }: UseBookFormProps) {
       await onSaved();
       setIsOpen(false);
     } catch (error) {
+      if (hasShifted) await onSaved();
       exceptErrorHandling(error, showError);
     } finally {
       setIsSubmitting(false);
     }
-  }, [form, mode, editingId, onSaved, showError]);
+  }, [form, mode, editingId, books, onSaved, showError]);
 
   return {
     isOpen,

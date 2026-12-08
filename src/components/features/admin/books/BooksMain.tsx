@@ -51,7 +51,8 @@ function BooksMain({ books }: BooksMainProps) {
       </div>
 
       <p className="mb-3 text-xs text-muted-foreground">
-        持ち手を掴んで並べ替えると、公開サイトの「おすすめ書籍」タブの並び順になります（保存は自動）。
+        持ち手を掴んで並べ替えると、公開サイトの「最近読んだ書籍」（上から 5
+        件）と「おすすめ書籍」の並び順になります（保存は自動）。新しく追加した書籍は先頭に入ります。
       </p>
       <BooksList
         listHooks={listHooks}
@@ -60,7 +61,10 @@ function BooksMain({ books }: BooksMainProps) {
         onEdit={formHooks.openEdit}
       />
 
-      <BookDrawer formHooks={formHooks} />
+      <BookDrawer
+        formHooks={formHooks}
+        isSaveDisabled={lockState.isFormSaveDisabled}
+      />
 
       <ErrorModal
         isOpen={errorModalHooks.isOpen}

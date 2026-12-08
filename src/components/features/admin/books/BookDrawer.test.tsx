@@ -14,27 +14,28 @@ vi.mock('@/lib/api/http', () => ({
 
 interface HarnessProps {
   showError: (message: string[]) => void;
+  isSaveDisabled?: boolean;
 }
 
 // 実際のフォームフックと組み合わせて描画する
-function Harness({ showError }: HarnessProps) {
+function Harness({ showError, isSaveDisabled }: HarnessProps) {
   const formHooks = useBookForm({
     showError,
     onSaved: vi.fn(),
-    nextSortOrder: 0,
+    books: [],
   });
   return (
     <>
       <button onClick={formHooks.openCreate}>open</button>
-      <BookDrawer formHooks={formHooks} />
+      <BookDrawer formHooks={formHooks} isSaveDisabled={isSaveDisabled} />
     </>
   );
 }
 
-const setup = async () => {
+const setup = async (isSaveDisabled = false) => {
   const showError = vi.fn();
   const user = userEvent.setup();
-  render(<Harness showError={showError} />);
+  render(<Harness showError={showError} isSaveDisabled={isSaveDisabled} />);
   await user.click(screen.getByRole('button', { name: 'open' }));
   return { user, showError };
 };
@@ -42,6 +43,18 @@ const setup = async () => {
 describe('BookDrawer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('ほかの保存中は保存ボタンを押せず、送信しない', async () => {
+    const { user } = await setup(true);
+
+    await user.type(screen.getByLabelText(/書名/), '達人');
+    const saveButton = screen.getByRole('button', { name: /保存/ });
+    expect(saveButton).toBeDisabled();
+
+    await user.click(saveButton);
+
+    expect(post).not.toHaveBeenCalled();
   });
 
   it('新規作成のタイトルと入力欄を表示する', async () => {
