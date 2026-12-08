@@ -18,6 +18,12 @@ export const sortBooks = (books: Book[]): Book[] =>
     (a, b) => a.sort_order - b.sort_order || a.book_id - b.book_id
   );
 
-// 新規作成した書籍を末尾に置くための sort_order
-export const nextSortOrder = (books: Book[]): number =>
-  books.reduce((max, book) => Math.max(max, book.sort_order + 1), 0);
+// 新規作成した書籍を先頭（sort_order = 0）に入れるため、既存の書籍を今の並び順で 1, 2, 3 … に振り直す。
+// 値が変わる書籍だけを下から順に返す（途中で保存に失敗しても同じ値が生まれず、並び順が崩れない）
+export const shiftSortOrders = (
+  books: Book[]
+): { book: Book; sortOrder: number }[] =>
+  sortBooks(books)
+    .map((book, index) => ({ book, sortOrder: index + 1 }))
+    .filter(({ book, sortOrder }) => book.sort_order !== sortOrder)
+    .reverse();
