@@ -21,7 +21,7 @@ function Harness({ showError }: HarnessProps) {
   const formHooks = useBookForm({
     showError,
     onSaved: vi.fn(),
-    nextSortOrder: 0,
+    books: [],
   });
   return (
     <>

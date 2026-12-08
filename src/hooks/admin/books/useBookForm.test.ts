@@ -33,11 +33,11 @@ const inputEvent = (value: string) =>
     HTMLInputElement & HTMLTextAreaElement
   >;
 
-const setup = () => {
+const setup = (books: Book[] = []) => {
   const showError = vi.fn();
   const onSaved = vi.fn();
   const { result } = renderHook(() =>
-    useBookForm({ showError, onSaved, nextSortOrder: 3 })
+    useBookForm({ showError, onSaved, books })
   );
   return { result, showError, onSaved };
 };
@@ -48,7 +48,7 @@ describe('useBookForm', () => {
     useToastStore.setState({ toasts: [] });
   });
 
-  it('新規作成: 入力を POST し（sort_order は末尾の値）、トーストを出して閉じる', async () => {
+  it('新規作成（書籍 0 件）: PUT せず、入力を sort_order 0 で POST し、トーストを出して閉じる', async () => {
     vi.mocked(post).mockResolvedValue({
       message: '書籍を作成しました',
       book_id: 10,
@@ -74,9 +74,10 @@ describe('useBookForm', () => {
       comment: '良い本',
       is_recommended: true,
       published: true,
-      sort_order: 3,
+      sort_order: 0,
       tags: ['設計'],
     });
+    expect(put).not.toHaveBeenCalled();
     expect(useToastStore.getState().toasts).toEqual([
       expect.objectContaining({
         type: 'success',
@@ -87,12 +88,69 @@ describe('useBookForm', () => {
     expect(result.current.isOpen).toBe(false);
   });
 
+  it('新規作成（書籍 2 件）: 既存を下から +1 ずつ PUT してから、sort_order 0 で POST する', async () => {
+    vi.mocked(put).mockResolvedValue({ message: 'ok', book_id: 0 });
+    vi.mocked(post).mockResolvedValue({ message: 'ok', book_id: 10 });
+    const first = { ...book, book_id: 1, title: '先頭', sort_order: 0 };
+    const second = { ...book, book_id: 2, title: '2 番目', sort_order: 1 };
+    const { result, onSaved } = setup([second, first]);
+
+    act(() => result.current.openCreate());
+    act(() => result.current.handleTitleChange(inputEvent('新しい本')));
+    await act(() => result.current.submit());
+
+    expect(vi.mocked(put).mock.calls).toEqual([
+      [
+        '/api/admin/books/2',
+        expect.objectContaining({ title: '2 番目', sort_order: 2 }),
+      ],
+      [
+        '/api/admin/books/1',
+        expect.objectContaining({ title: '先頭', sort_order: 1 }),
+      ],
+    ]);
+    expect(post).toHaveBeenCalledWith(
+      '/api/admin/books',
+      expect.objectContaining({ title: '新しい本', sort_order: 0 })
+    );
+    // POST はずらし終えてから送る
+    expect(vi.mocked(post).mock.invocationCallOrder[0]).toBeGreaterThan(
+      vi.mocked(put).mock.invocationCallOrder[1]
+    );
+    expect(onSaved).toHaveBeenCalled();
+    expect(result.current.isOpen).toBe(false);
+  });
+
+  it('新規作成でずらしの PUT が途中で失敗したら、POST せず再取得してエラーを通知する', async () => {
+    const error = new Error('failed');
+    vi.mocked(put)
+      .mockResolvedValueOnce({ message: 'ok', book_id: 2 })
+      .mockRejectedValueOnce(error);
+    const first = { ...book, book_id: 1, sort_order: 0 };
+    const second = { ...book, book_id: 2, sort_order: 1 };
+    const { result, showError, onSaved } = setup([first, second]);
+
+    act(() => result.current.openCreate());
+    act(() => result.current.handleTitleChange(inputEvent('新しい本')));
+    await act(() => result.current.submit());
+
+    expect(put).toHaveBeenCalledTimes(2);
+    expect(post).not.toHaveBeenCalled();
+    expect(onSaved).toHaveBeenCalled();
+    expect(exceptErrorHandling).toHaveBeenCalledWith(error, showError);
+    expect(
+      vi.mocked(exceptErrorHandling).mock.invocationCallOrder[0]
+    ).toBeGreaterThan(onSaved.mock.invocationCallOrder[0]);
+    expect(result.current.isOpen).toBe(true);
+    expect(result.current.isSubmitting).toBe(false);
+  });
+
   it('編集: 既存の値で開き、PUT で更新する', async () => {
     vi.mocked(put).mockResolvedValue({
       message: '書籍を更新しました',
       book_id: 5,
     });
-    const { result, onSaved } = setup();
+    const { result, onSaved } = setup([book]);
 
     act(() => result.current.openEdit(book));
     expect(result.current.mode).toBe('edit');
