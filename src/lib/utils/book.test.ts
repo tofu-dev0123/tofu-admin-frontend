@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { nextSortOrder, sortBooks, toBookRequest } from '@/lib/utils/book';
+import { shiftSortOrders, sortBooks, toBookRequest } from '@/lib/utils/book';
 import type { Book } from '@/types/api/book';
 
 const make = (book_id: number, sort_order: number): Book => ({
@@ -29,13 +29,37 @@ describe('sortBooks', () => {
   });
 });
 
-describe('nextSortOrder', () => {
-  it('最大の sort_order + 1 を返す', () => {
-    expect(nextSortOrder([make(1, 0), make(2, 4), make(3, 2)])).toBe(5);
+describe('shiftSortOrders', () => {
+  const toPairs = (result: ReturnType<typeof shiftSortOrders>) =>
+    result.map(({ book, sortOrder }) => [book.book_id, sortOrder]);
+
+  it('0, 1, 2 の書籍を 1, 2, 3 にずらし、下から順に返す', () => {
+    const books = [make(1, 0), make(2, 1), make(3, 2)];
+
+    expect(toPairs(shiftSortOrders(books))).toEqual([
+      [3, 3],
+      [2, 2],
+      [1, 1],
+    ]);
   });
 
-  it('書籍が無ければ 0 を返す', () => {
-    expect(nextSortOrder([])).toBe(0);
+  it('とびとび・同じ値でも並び順を保って振り直し、値が変わらない書籍は返さない', () => {
+    // 並び順: 2(0) → 3(0) → 1(5)
+    const books = [make(1, 5), make(3, 0), make(2, 0)];
+
+    expect(toPairs(shiftSortOrders(books))).toEqual([
+      [1, 3],
+      [3, 2],
+      [2, 1],
+    ]);
+  });
+
+  it('すでに 1 始まりで詰まっていれば空配列を返す', () => {
+    expect(shiftSortOrders([make(1, 1), make(2, 2)])).toEqual([]);
+  });
+
+  it('書籍が無ければ空配列を返す', () => {
+    expect(shiftSortOrders([])).toEqual([]);
   });
 });
 

@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils';
 
 interface BookDrawerProps {
   formHooks: ReturnType<typeof useBookForm>;
+  // ほかの保存（並べ替え・公開トグル・削除）の最中は保存させない
+  isSaveDisabled?: boolean;
 }
 
 interface CounterProps {
@@ -39,7 +41,7 @@ function Counter({ length, max }: CounterProps) {
 }
 
 /** 書籍の作成・編集スライドオーバー */
-function BookDrawer({ formHooks }: BookDrawerProps) {
+function BookDrawer({ formHooks, isSaveDisabled = false }: BookDrawerProps) {
   const {
     isOpen,
     mode,
@@ -297,7 +299,7 @@ function BookDrawer({ formHooks }: BookDrawerProps) {
           <Button
             onClick={submit}
             loading={isSubmitting}
-            disabled={isUploading}
+            disabled={isUploading || isSaveDisabled}
           >
             <Check />
             {isSubmitting ? MESSAGES.loading.saving : '保存'}
