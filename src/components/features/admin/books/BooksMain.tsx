@@ -61,7 +61,10 @@ function BooksMain({ books }: BooksMainProps) {
         onEdit={formHooks.openEdit}
       />
 
-      <BookDrawer formHooks={formHooks} />
+      <BookDrawer
+        formHooks={formHooks}
+        isSaveDisabled={lockState.isFormSaveDisabled}
+      />
 
       <ErrorModal
         isOpen={errorModalHooks.isOpen}

@@ -192,7 +192,7 @@ describe('useBookForm', () => {
     expect(result.current.form.coverUrl).toBe('http://localhost:4566/new.jpg');
   });
 
-  it('API エラーではエラーを通知し、ドロワーを開いたままにする', async () => {
+  it('API エラー（ずらす書籍なし）ではエラーを通知し、再取得せずドロワーを開いたままにする', async () => {
     const error = new Error('failed');
     vi.mocked(post).mockRejectedValue(error);
     const { result, showError, onSaved } = setup();
@@ -203,6 +203,25 @@ describe('useBookForm', () => {
 
     expect(exceptErrorHandling).toHaveBeenCalledWith(error, showError);
     expect(onSaved).not.toHaveBeenCalled();
+    expect(result.current.isOpen).toBe(true);
+    expect(result.current.isSubmitting).toBe(false);
+  });
+
+  it('ずらし終えたあとに POST だけ失敗したら、再取得してエラーを通知する', async () => {
+    const error = new Error('failed');
+    vi.mocked(put).mockResolvedValue({ message: 'ok', book_id: 1 });
+    vi.mocked(post).mockRejectedValue(error);
+    const { result, showError, onSaved } = setup([
+      { ...book, book_id: 1, sort_order: 0 },
+    ]);
+
+    act(() => result.current.openCreate());
+    act(() => result.current.handleTitleChange(inputEvent('新しい本')));
+    await act(() => result.current.submit());
+
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(onSaved).toHaveBeenCalled();
+    expect(exceptErrorHandling).toHaveBeenCalledWith(error, showError);
     expect(result.current.isOpen).toBe(true);
     expect(result.current.isSubmitting).toBe(false);
   });

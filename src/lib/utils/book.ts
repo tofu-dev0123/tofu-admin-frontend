@@ -19,7 +19,7 @@ export const sortBooks = (books: Book[]): Book[] =>
   );
 
 // 新規作成した書籍を先頭（sort_order = 0）に入れるため、既存の書籍を今の並び順で 1, 2, 3 … に振り直す。
-// 値が変わる書籍だけを下から順に返す（途中で保存に失敗しても同じ値が生まれず、並び順が崩れない）
+// 値が変わる書籍だけを下から順に返す（0 始まりの連番なら、途中で保存に失敗しても同じ値が生まれず並び順が崩れない）
 export const shiftSortOrders = (
   books: Book[]
 ): { book: Book; sortOrder: number }[] =>

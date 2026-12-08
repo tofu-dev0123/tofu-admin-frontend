@@ -37,6 +37,8 @@ function useBooksMain({ books }: UseBooksMainProps) {
       isListSaving || formHooks.isSubmitting || reorderHooks.isReordering,
     // 並べ替え・登録の保存中は公開トグル・編集・削除をさせない
     isActionDisabled: reorderHooks.isReordering || formHooks.isSubmitting,
+    // 並べ替え・公開トグル・削除の保存中はドロワーの保存（作成・編集）をさせない
+    isFormSaveDisabled: isListSaving || reorderHooks.isReordering,
   };
 
   // 総数・公開中・おすすめの集計（render 中に導出）
